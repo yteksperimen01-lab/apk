@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEO — UGC Maker AI Influencer</title>
+  <meta name="description" content="Buat konten UGC dengan AI influencer. Tanpa syuting, tanpa logo — hanya filosofi individualitas." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <a class="nav__logo" href="#top">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M12 3 L14 10 L21 12 L14 14 L12 21 L10 14 L3 12 L10 10 Z" fill="currentColor"/>
+      </svg>
+      <span>NEO</span>
+    </a>
+    <nav class="nav__links">
+      <a href="#studio">Studio</a>
+      <a href="#influencer">Influencer</a>
+      <a href="#hasil">Hasil</a>
+    </nav>
+    <a class="nav__cta" href="#studio">Mulai Membuat</a>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="top">
+    <p class="hero__label">UGC MAKER · AI INFLUENCER</p>
+
+    <div class="hero__stage">
+      <h1 class="hero__word hero__word--left">UG</h1>
+
+      <div class="hero__portrait" id="heroPortrait" aria-hidden="true">
+        <!-- SVG avatar disuntik oleh JS -->
+      </div>
+
+      <h1 class="hero__word hero__word--right">C</h1>
+    </div>
+
+    <p class="hero__copy">
+      Tanpa syuting, tanpa kru,<br />
+      hanya filosofi<br />
+      individualitas.
+    </p>
+
+    <a class="hero__pill" href="#studio">
+      <span class="hero__pill-badge">NEW</span>
+      <span class="hero__pill-dot" aria-hidden="true"></span>
+      <span class="hero__pill-text">Studio<br/>Konten AI</span>
+    </a>
+
+    <div class="hero__corner" aria-hidden="true"></div>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      <span>HOOK VIRAL — SCRIPT VIDEO — CAPTION — HASHTAG — AI INFLUENCER — TANPA SYUTING —&nbsp;</span>
+      <span>HOOK VIRAL — SCRIPT VIDEO — CAPTION — HASHTAG — AI INFLUENCER — TANPA SYUTING —&nbsp;</span>
+    </div>
+  </div>
+
+  <!-- ============ STUDIO ============ -->
+  <main class="studio" id="studio">
+
+    <!-- STEP 1 : PILIH INFLUENCER -->
+    <section class="step" id="influencer">
+      <div class="step__head">
+        <span class="step__num">01</span>
+        <h2>Pilih AI<br/>Influencer</h2>
+        <p>Setiap persona punya gaya bicara, niche, dan energi yang berbeda. Pilih wajah untuk brand-mu.</p>
+      </div>
+      <div class="persona-grid" id="personaGrid"><!-- kartu persona dari JS --></div>
+    </section>
+
+    <!-- STEP 2 : DETAIL PRODUK -->
+    <section class="step">
+      <div class="step__head">
+        <span class="step__num">02</span>
+        <h2>Ceritakan<br/>Produkmu</h2>
+        <p>Semakin spesifik detailnya, semakin tajam konten yang dihasilkan.</p>
+      </div>
+
+      <form class="brief" id="briefForm">
+        <div class="brief__row">
+          <label class="field">
+            <span class="field__label">Nama Produk</span>
+            <input type="text" id="inProduct" placeholder="mis. Serum Glow-Up 24K" required />
+          </label>
+          <label class="field">
+            <span class="field__label">Kategori</span>
+            <select id="inCategory">
+              <option value="skincare">Skincare & Beauty</option>
+              <option value="fashion">Fashion & Aksesori</option>
+              <option value="fnb">Makanan & Minuman</option>
+              <option value="tech">Gadget & Teknologi</option>
+              <option value="lifestyle">Lifestyle & Hobi</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span class="field__label">Keunggulan Utama</span>
+          <input type="text" id="inBenefit" placeholder="mis. glowing dalam 7 hari tanpa iritasi" required />
+        </label>
+
+        <div class="brief__row">
+          <div class="field">
+            <span class="field__label">Platform</span>
+            <div class="chips" id="chipsPlatform">
+              <button type="button" class="chip is-active" data-value="TikTok">TikTok</button>
+              <button type="button" class="chip" data-value="Instagram Reels">Reels</button>
+              <button type="button" class="chip" data-value="YouTube Shorts">Shorts</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field__label">Tone Konten</span>
+            <div class="chips" id="chipsTone">
+              <button type="button" class="chip is-active" data-value="santai">Santai</button>
+              <button type="button" class="chip" data-value="dramatis">Dramatis</button>
+              <button type="button" class="chip" data-value="edukatif">Edukatif</button>
+              <button type="button" class="chip" data-value="lucu">Lucu</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="brief__submit" type="submit">
+          Generate Konten
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M4 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- STEP 3 : HASIL -->
+    <section class="step step--result" id="hasil" hidden>
+      <div class="step__head">
+        <span class="step__num">03</span>
+        <h2>Konten<br/>Siap Pakai</h2>
+        <p>Salin script, caption, dan hashtag — atau generate ulang sampai pas.</p>
+        <button class="regen" id="btnRegen" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Generate Ulang
+        </button>
+      </div>
+
+      <div class="result">
+        <!-- phone preview -->
+        <div class="phone">
+          <div class="phone__notch"></div>
+          <div class="phone__screen">
+            <div class="phone__avatar" id="phoneAvatar"></div>
+            <div class="phone__meta">
+              <span class="phone__badge">LIVE UGC</span>
+              <p class="phone__name" id="phoneName">—</p>
+              <p class="phone__hook" id="phoneHook">—</p>
+            </div>
+            <div class="phone__actions" aria-hidden="true">
+              <span>♥</span><span>💬</span><span>↗</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- panels -->
+        <div class="panels">
+          <article class="panel">
+            <header class="panel__head">
+              <h3>Script Video</h3>
+              <button class="copy" data-copy="script" type="button">Salin</button>
+            </header>
+            <ol class="panel__scenes" id="outScript"></ol>
+          </article>
+
+          <article class="panel">
+            <header class="panel__head">
+              <h3>Caption</h3>
+              <button class="copy" data-copy="caption" type="button">Salin</button>
+            </header>
+            <p class="panel__text" id="outCaption"></p>
+          </article>
+
+          <article class="panel">
+            <header class="panel__head">
+              <h3>Hashtag</h3>
+              <button class="copy" data-copy="hashtags" type="button">Salin</button>
+            </header>
+            <p class="panel__tags" id="outHashtags"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <p class="footer__big">NEO — UGC MAKER</p>
+    <p class="footer__small">Tidak ada logotipe, hanya filosofi individualitas. © 2026</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Tersalin ✓</div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
