@@ -15,6 +15,7 @@ const T2I_MODELS = [
   { id: "sdxl",       name: "SDXL Turbo",        vendor: "Stability AI",      tag: "Cepat",    speed: 1100, style: { hueShift: 160, sat: 0.6, blobs: 6,  contrast: 0.95 } },
   { id: "mj7",        name: "Midjourney V7",     vendor: "Midjourney",        tag: "Artistik", speed: 3400, style: { hueShift: 300, sat: 1.0, blobs: 11, contrast: 1.25 } },
   { id: "dalle3",     name: "DALL·E 3",          vendor: "OpenAI",            tag: "Seimbang", speed: 2600, style: { hueShift: 40,  sat: 0.85, blobs: 8, contrast: 1.0 } },
+  { id: "nano-banana",name: "Nano Banana",       vendor: "Google Gemini",     tag: "Populer",  speed: 1600, style: { hueShift: 55,  sat: 1.0, blobs: 9,  contrast: 1.22 } },
   { id: "imagen4",    name: "Imagen 4",          vendor: "Google",            tag: "Kualitas", speed: 2900, style: { hueShift: 120, sat: 0.75, blobs: 7, contrast: 1.08 } },
   { id: "ideogram3",  name: "Ideogram 3.0",      vendor: "Ideogram",          tag: "Tipografi",speed: 2400, style: { hueShift: 260, sat: 0.8, blobs: 6,  contrast: 1.2 } },
   { id: "recraft3",   name: "Recraft V3",        vendor: "Recraft",           tag: "Desain",   speed: 2300, style: { hueShift: 80,  sat: 0.95, blobs: 5, contrast: 1.18 } },

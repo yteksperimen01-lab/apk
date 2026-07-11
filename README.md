@@ -19,7 +19,7 @@ Aplikasi web untuk membuat konten UGC (User Generated Content) dengan AI influen
 
 Dashboard generatif dengan sidebar navigasi:
 
-- **Text to Image** — prompt + negative prompt, **12 pilihan model AI** (FLUX.1 Pro/Dev, SD 3.5 Large, SDXL Turbo, Midjourney V7, DALL·E 3, Imagen 4, Ideogram 3.0, Recraft V3, Leonardo Phoenix, Playground v3, Kandinsky 3.1), rasio 1:1 / 3:4 / 16:9 / 9:16, jumlah gambar 1–4, hasil bisa diunduh PNG.
+- **Text to Image** — prompt + negative prompt, **13 pilihan model AI** (FLUX.1 Pro/Dev, SD 3.5 Large, SDXL Turbo, Midjourney V7, DALL·E 3, Nano Banana, Imagen 4, Ideogram 3.0, Recraft V3, Leonardo Phoenix, Playground v3, Kandinsky 3.1), rasio 1:1 / 3:4 / 16:9 / 9:16, jumlah gambar 1–4, hasil bisa diunduh PNG.
 - **Image to Video** — unggah gambar (klik/drag-drop), **12 pilihan model AI** (Kling 2.1 Master, Runway Gen-4, Veo 3, Sora, Luma Dream Machine 2, Pika 2.2, Hailuo 02, Wan 2.2, Seedance 1.0 Pro, LTX-Video 13B, Hunyuan Video, Mochi 1), 5 gerakan kamera (Zoom In/Out, Pan, Ken Burns, Handheld), durasi 3/5/8 detik — menghasilkan **file video .webm asli** (dirender via canvas + MediaRecorder) yang bisa diunduh.
 
 > **Mode demo:** gambar dirender lokal sebagai art generatif seeded per-model, video dirender asli dari gambar unggahan. Untuk produksi, ganti isi `runT2I()`/`runI2V` di `js/dashboard.js` dengan panggilan API (fal.ai / Replicate / Higgsfield / dsb.).
