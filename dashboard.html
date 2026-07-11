@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEO Dashboard — Text to Image & Image to Video</title>
+  <meta name="description" content="Dashboard NEO: generate gambar dari teks dan video dari gambar dengan berbagai model AI." />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body class="dash-body">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side">
+    <a class="side__logo" href="index.html">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M12 3 L14 10 L21 12 L14 14 L12 21 L10 14 L3 12 L10 10 Z" fill="currentColor"/>
+      </svg>
+      <span>NEO</span>
+    </a>
+
+    <nav class="side__nav">
+      <button class="side__item is-active" data-tab="t2i" type="button">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="9" cy="10" r="2" fill="currentColor"/>
+          <path d="M4 18 l5 -5 4 4 3 -3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        Text to Image
+      </button>
+      <button class="side__item" data-tab="i2v" type="button">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+          <rect x="3" y="5" width="13" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M16 10 l5 -3 v10 l-5 -3 z" fill="currentColor"/>
+        </svg>
+        Image to Video
+      </button>
+      <button class="side__item" data-tab="agent" type="button">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+          <rect x="4" y="7" width="16" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="9.5" cy="13" r="1.6" fill="currentColor"/>
+          <circle cx="14.5" cy="13" r="1.6" fill="currentColor"/>
+          <path d="M12 7 V3 M9 3 h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Agent
+      </button>
+      <a class="side__item" href="index.html#studio">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+          <circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M5 20 c1.5 -4 4 -6 7 -6 s5.5 2 7 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Studio UGC
+      </a>
+    </nav>
+
+    <p class="side__note">MODE DEMO<br/>Hubungkan API key<br/>untuk hasil produksi.</p>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="dash">
+
+    <!-- ===== TAB : TEXT TO IMAGE ===== -->
+    <section class="tool" id="tab-t2i">
+      <header class="tool__head">
+        <span class="tool__kicker">GENERATE · 01</span>
+        <h1>Text to<br/>Image</h1>
+        <p>Tulis prompt, pilih model, dan biarkan mesin melukis.</p>
+      </header>
+
+      <div class="tool__grid">
+        <div class="tool__controls">
+          <label class="field">
+            <span class="field__label">Prompt</span>
+            <textarea id="t2iPrompt" rows="3" placeholder="mis. potret editorial wanita dengan kacamata chrome, latar kuning, gaya futurisme high-fashion"></textarea>
+          </label>
+
+          <label class="field">
+            <span class="field__label">Negative Prompt <em>(opsional)</em></span>
+            <input type="text" id="t2iNegative" placeholder="mis. blur, watermark, tangan aneh" />
+          </label>
+
+          <div class="field">
+            <span class="field__label">Model AI</span>
+            <div class="models" id="t2iModels"></div>
+          </div>
+
+          <div class="tool__row">
+            <div class="field">
+              <span class="field__label">Rasio</span>
+              <div class="chips" id="t2iRatio">
+                <button type="button" class="chip is-active" data-value="1:1">1:1</button>
+                <button type="button" class="chip" data-value="3:4">3:4</button>
+                <button type="button" class="chip" data-value="16:9">16:9</button>
+                <button type="button" class="chip" data-value="9:16">9:16</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field__label">Jumlah</span>
+              <div class="chips" id="t2iCount">
+                <button type="button" class="chip" data-value="1">1</button>
+                <button type="button" class="chip" data-value="2">2</button>
+                <button type="button" class="chip is-active" data-value="4">4</button>
+              </div>
+            </div>
+          </div>
+
+          <button class="brief__submit" id="t2iGo" type="button">
+            Generate Gambar
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M12 3 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 z" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="tool__output">
+          <div class="output__bar">
+            <span class="field__label">Hasil</span>
+            <span class="output__status" id="t2iStatus">Menunggu prompt…</span>
+          </div>
+          <div class="results" id="t2iResults">
+            <div class="results__empty">Hasil generate akan muncul di sini ✦</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TAB : IMAGE TO VIDEO ===== -->
+    <section class="tool" id="tab-i2v" hidden>
+      <header class="tool__head">
+        <span class="tool__kicker">GENERATE · 02</span>
+        <h1>Image to<br/>Video</h1>
+        <p>Unggah satu gambar — dapatkan motion sinematik siap posting.</p>
+      </header>
+
+      <div class="tool__grid">
+        <div class="tool__controls">
+          <div class="field">
+            <span class="field__label">Gambar Sumber</span>
+            <label class="drop" id="i2vDrop">
+              <input type="file" id="i2vFile" accept="image/*" hidden />
+              <div class="drop__inner" id="i2vDropInner">
+                <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+                  <path d="M12 16 V5 M7 9 l5 -5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M4 16 v3 h16 v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <b>Klik atau seret gambar ke sini</b>
+                <span>JPG / PNG / WebP</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="field">
+            <span class="field__label">Model AI</span>
+            <div class="models" id="i2vModels"></div>
+          </div>
+
+          <div class="tool__row">
+            <div class="field">
+              <span class="field__label">Gerakan Kamera</span>
+              <div class="chips" id="i2vMotion">
+                <button type="button" class="chip is-active" data-value="zoomin">Zoom In</button>
+                <button type="button" class="chip" data-value="zoomout">Zoom Out</button>
+                <button type="button" class="chip" data-value="pan">Pan</button>
+                <button type="button" class="chip" data-value="kenburns">Ken Burns</button>
+                <button type="button" class="chip" data-value="handheld">Handheld</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field__label">Durasi</span>
+              <div class="chips" id="i2vDur">
+                <button type="button" class="chip is-active" data-value="3">3 dtk</button>
+                <button type="button" class="chip" data-value="5">5 dtk</button>
+                <button type="button" class="chip" data-value="8">8 dtk</button>
+              </div>
+            </div>
+          </div>
+
+          <button class="brief__submit" id="i2vGo" type="button" disabled>
+            Generate Video
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M8 6 l10 6 -10 6 z" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="tool__output">
+          <div class="output__bar">
+            <span class="field__label">Hasil</span>
+            <span class="output__status" id="i2vStatus">Unggah gambar dulu…</span>
+          </div>
+          <div class="videobox" id="i2vBox">
+            <div class="results__empty">Video hasil render akan muncul di sini ▶</div>
+          </div>
+          <div class="progress" id="i2vProgress" hidden>
+            <div class="progress__fill" id="i2vProgressFill"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ===== TAB : AGENT ===== -->
+    <section class="tool" id="tab-agent" hidden>
+      <header class="tool__head">
+        <span class="tool__kicker">GENERATE · 03</span>
+        <h1>Agent</h1>
+        <p>Perintahkan dalam bahasa biasa — agent yang mengatur jumlah, model, dan rasionya. Misal: <i>"buat 24 gambar pisang chrome futuristik pakai nano banana rasio 9:16"</i>.</p>
+      </header>
+
+      <div class="agent">
+        <div class="agent__log" id="agentLog">
+          <div class="bubble bubble--ai">
+            <p>Halo! Aku Agent NEO 🤖 Bilang saja mau berapa gambar dan tentang apa — aku bisa langsung membuat <b>sampai 48 gambar sekaligus</b>. Sebut nama model kalau mau (mis. <i>nano banana</i>, <i>flux</i>, <i>midjourney</i>), dan rasio (<i>1:1, 3:4, 16:9, 9:16, potret, landscape, story</i>).</p>
+          </div>
+        </div>
+
+        <div class="agent__hints" id="agentHints">
+          <button type="button" class="chip">buat 24 gambar sneakers chrome latar kuning</button>
+          <button type="button" class="chip">12 gambar potret editorial pakai nano banana rasio 3:4</button>
+          <button type="button" class="chip">buat 6 gambar kopi susu sinematik 16:9 pakai midjourney</button>
+        </div>
+
+        <form class="agent__composer" id="agentForm">
+          <input type="text" id="agentInput" placeholder="Ketik perintahmu… mis. buat 24 gambar robot pastel" autocomplete="off" />
+          <button type="submit" aria-label="Kirim">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M4 12 L20 4 L14 20 L11.5 12.5 z" fill="currentColor"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== LIGHTBOX PREVIEW ===== -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox__close" id="lightboxClose" type="button" aria-label="Tutup">✕</button>
+    <figure class="lightbox__body">
+      <img id="lightboxImg" alt="Preview gambar" />
+      <figcaption class="lightbox__bar">
+        <span id="lightboxCaption"></span>
+        <a id="lightboxDl" class="lightbox__dl" download>Unduh ke Perangkat</a>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Tersalin ✓</div>
+
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
