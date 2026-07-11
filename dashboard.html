@@ -36,6 +36,15 @@
         </svg>
         Image to Video
       </button>
+      <button class="side__item" data-tab="agent" type="button">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+          <rect x="4" y="7" width="16" height="12" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="9.5" cy="13" r="1.6" fill="currentColor"/>
+          <circle cx="14.5" cy="13" r="1.6" fill="currentColor"/>
+          <path d="M12 7 V3 M9 3 h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Agent
+      </button>
       <a class="side__item" href="index.html#studio">
         <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
           <circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -189,7 +198,50 @@
         </div>
       </div>
     </section>
+    <!-- ===== TAB : AGENT ===== -->
+    <section class="tool" id="tab-agent" hidden>
+      <header class="tool__head">
+        <span class="tool__kicker">GENERATE · 03</span>
+        <h1>Agent</h1>
+        <p>Perintahkan dalam bahasa biasa — agent yang mengatur jumlah, model, dan rasionya. Misal: <i>"buat 24 gambar pisang chrome futuristik pakai nano banana rasio 9:16"</i>.</p>
+      </header>
+
+      <div class="agent">
+        <div class="agent__log" id="agentLog">
+          <div class="bubble bubble--ai">
+            <p>Halo! Aku Agent NEO 🤖 Bilang saja mau berapa gambar dan tentang apa — aku bisa langsung membuat <b>sampai 48 gambar sekaligus</b>. Sebut nama model kalau mau (mis. <i>nano banana</i>, <i>flux</i>, <i>midjourney</i>), dan rasio (<i>1:1, 3:4, 16:9, 9:16, potret, landscape, story</i>).</p>
+          </div>
+        </div>
+
+        <div class="agent__hints" id="agentHints">
+          <button type="button" class="chip">buat 24 gambar sneakers chrome latar kuning</button>
+          <button type="button" class="chip">12 gambar potret editorial pakai nano banana rasio 3:4</button>
+          <button type="button" class="chip">buat 6 gambar kopi susu sinematik 16:9 pakai midjourney</button>
+        </div>
+
+        <form class="agent__composer" id="agentForm">
+          <input type="text" id="agentInput" placeholder="Ketik perintahmu… mis. buat 24 gambar robot pastel" autocomplete="off" />
+          <button type="submit" aria-label="Kirim">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M4 12 L20 4 L14 20 L11.5 12.5 z" fill="currentColor"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
   </main>
+
+  <!-- ===== LIGHTBOX PREVIEW ===== -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox__close" id="lightboxClose" type="button" aria-label="Tutup">✕</button>
+    <figure class="lightbox__body">
+      <img id="lightboxImg" alt="Preview gambar" />
+      <figcaption class="lightbox__bar">
+        <span id="lightboxCaption"></span>
+        <a id="lightboxDl" class="lightbox__dl" download>Unduh ke Perangkat</a>
+      </figcaption>
+    </figure>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite">Tersalin ✓</div>
 

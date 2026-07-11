@@ -116,16 +116,79 @@ bindChips("#i2vDur", "i2vDur", true);
 
 /* ---------- TAB SWITCH ---------- */
 
+const TABS = ["t2i", "i2v", "agent"];
+
 document.querySelectorAll(".side__item[data-tab]").forEach((btn) => {
   btn.addEventListener("click", () => {
     state.tab = btn.dataset.tab;
     document.querySelectorAll(".side__item[data-tab]").forEach((b) => b.classList.remove("is-active"));
     btn.classList.add("is-active");
-    $("#tab-t2i").hidden = state.tab !== "t2i";
-    $("#tab-i2v").hidden = state.tab !== "i2v";
+    TABS.forEach((t) => { $(`#tab-${t}`).hidden = state.tab !== t; });
     window.scrollTo({ top: 0 });
   });
 });
+
+/* ============================================================
+   LIGHTBOX (preview besar + unduh ke perangkat)
+   ============================================================ */
+
+const lightbox = $("#lightbox");
+
+function openLightbox(url, caption, filename) {
+  $("#lightboxImg").src = url;
+  $("#lightboxCaption").textContent = caption;
+  const dl = $("#lightboxDl");
+  dl.href = url;
+  dl.download = filename;
+  lightbox.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeLightbox() {
+  lightbox.hidden = true;
+  document.body.style.overflow = "";
+}
+
+$("#lightboxClose").addEventListener("click", closeLightbox);
+lightbox.addEventListener("click", (e) => {
+  if (e.target === lightbox) closeLightbox();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !lightbox.hidden) closeLightbox();
+});
+
+/* kartu hasil gambar: canvas → blob URL (unduh) + klik untuk preview */
+function finishShot(slot, canvas, modelName, filename) {
+  slot.classList.remove("shot--loading");
+  slot.style.removeProperty("aspect-ratio");
+  slot.innerHTML = "";
+  slot.appendChild(canvas);
+
+  const badge = document.createElement("span");
+  badge.className = "shot__model";
+  badge.textContent = modelName;
+  slot.appendChild(badge);
+
+  const dl = document.createElement("a");
+  dl.className = "shot__dl";
+  dl.textContent = "Unduh";
+  dl.download = filename;
+  dl.href = canvas.toDataURL("image/png");
+  slot.appendChild(dl);
+
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    dl.href = url;
+    slot.dataset.url = url;
+  }, "image/png");
+
+  canvas.addEventListener("click", () => {
+    openLightbox(slot.dataset.url || dl.href, `${modelName} · ${filename}`, filename);
+  });
+
+  return dl;
+}
 
 /* ============================================================
    TEXT TO IMAGE (demo: canvas art generatif seeded)
@@ -225,23 +288,7 @@ $("#t2iGo").addEventListener("click", async () => {
     const canvas = document.createElement("canvas");
     canvas.width = w; canvas.height = h;
     drawArt(canvas, baseSeed + i * 7919, model.style);
-
-    slot.classList.remove("shot--loading");
-    slot.style.removeProperty("aspect-ratio");
-    slot.innerHTML = "";
-    slot.appendChild(canvas);
-
-    const badge = document.createElement("span");
-    badge.className = "shot__model";
-    badge.textContent = model.name;
-    slot.appendChild(badge);
-
-    const dl = document.createElement("a");
-    dl.className = "shot__dl";
-    dl.textContent = "Unduh";
-    dl.download = `neo-${model.id}-${i + 1}.png`;
-    dl.href = canvas.toDataURL("image/png");
-    slot.appendChild(dl);
+    finishShot(slot, canvas, model.name, `neo-${model.id}-${i + 1}.png`);
   }));
 
   status.textContent = `Selesai · ${n} gambar`;
@@ -382,4 +429,156 @@ $("#i2vGo").addEventListener("click", async () => {
   status.textContent = `Selesai · ${state.i2vDur} dtk · ${model.name}`;
   status.classList.remove("is-busy");
   i2vBusy = false;
+});
+
+/* ============================================================
+   AGENT (perintah bahasa biasa → generate massal, maks 48)
+   ============================================================ */
+
+const AGENT_MAX = 48;
+const agentLog = $("#agentLog");
+
+function agentParse(text) {
+  const lower = text.toLowerCase();
+
+  // jumlah gambar
+  let count = 4;
+  const numMatch =
+    lower.match(/(\d+)\s*(gambar|image|foto|pic|buah|x)\b/) ||
+    lower.match(/\b(gambar|image|foto)\s*(\d+)/) ||
+    lower.match(/^(\d+)\b/);
+  if (numMatch) count = Number(numMatch[1] || numMatch[2]);
+  count = Math.max(1, Math.min(AGENT_MAX, count || 4));
+
+  // model (cocokkan nama/vendor yang disebut)
+  let model = null;
+  for (const m of T2I_MODELS) {
+    const keys = m.name.toLowerCase().split(/[\s.]+/).filter((k) => k.length > 2);
+    if (keys.some((k) => lower.includes(k))) { model = m; break; }
+  }
+  const randomModel = /model\s*(acak|random)|semua model/.test(lower);
+  if (!model && !randomModel) model = state.t2iModel;
+
+  // rasio
+  let ratio = "1:1";
+  const rMatch = lower.match(/\b(1:1|3:4|16:9|9:16)\b/);
+  if (rMatch) ratio = rMatch[1];
+  else if (/\b(potret|portrait)\b/.test(lower)) ratio = "3:4";
+  else if (/\b(landscape|lanskap|sinematik|wide)\b/.test(lower)) ratio = "16:9";
+  else if (/\b(story|stori|vertikal|reels|tiktok)\b/.test(lower)) ratio = "9:16";
+
+  // subjek prompt: buang kata perintah & frasa jumlah
+  let subject = text
+    .replace(/\b\d+\s*(gambar|image|foto|pic|buah|x)\b/gi, "")
+    .replace(/\b(tolong|coba|buatkan|buatin|buat|bikin|generate|langsung|saya ingin|saya mau|aku mau|pakai model|pakai|pake|dengan model|dengan|rasio|ratio)\b/gi, " ")
+    .replace(/\b(1:1|3:4|16:9|9:16|potret|portrait|landscape|lanskap|story|vertikal)\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (model) {
+    const nameRe = new RegExp(model.name.replace(/[.\s]+/g, "[.\\s]*"), "gi");
+    subject = subject.replace(nameRe, " ").replace(/\s+/g, " ").trim();
+  }
+  if (!subject) subject = text.trim();
+
+  return { count, model, randomModel, ratio, subject };
+}
+
+function agentBubble(cls, html) {
+  const div = document.createElement("div");
+  div.className = `bubble ${cls}`;
+  div.innerHTML = html;
+  agentLog.appendChild(div);
+  agentLog.scrollTop = agentLog.scrollHeight;
+  return div;
+}
+
+let agentBusy = false;
+
+async function agentRun(text) {
+  if (agentBusy) return;
+  agentBusy = true;
+
+  agentBubble("bubble--user", escapeHtml(text));
+
+  const job = agentParse(text);
+  const modelLabel = job.randomModel ? "model acak per gambar" : job.model.name;
+
+  const reply = agentBubble("bubble--ai", `
+    <span class="bubble__meta">AGENT NEO</span>
+    <p>Siap! Membuat <b>${job.count} gambar</b> — <i>"${escapeHtml(job.subject)}"</i> · ${modelLabel} · rasio ${job.ratio}.</p>
+    <div class="bubble__grid"></div>
+    <div class="bubble__actions">
+      <span class="bubble__count">0 / ${job.count}</span>
+    </div>`);
+
+  const gridBox = reply.querySelector(".bubble__grid");
+  const counter = reply.querySelector(".bubble__count");
+  const actions = reply.querySelector(".bubble__actions");
+
+  // ukuran render: lebih kecil saat massal supaya cepat
+  const [rw, rh] = RATIOS[job.ratio];
+  const scale = job.count > 8 ? 640 / Math.max(rw, rh) : 1;
+  const w = Math.round(rw * scale), h = Math.round(rh * scale);
+
+  const baseSeed = hashStr(job.subject + "|" + Date.now());
+  const shots = [];
+  let doneCount = 0;
+
+  for (let i = 0; i < job.count; i++) {
+    const slot = document.createElement("div");
+    slot.className = "shot shot--loading";
+    slot.style.aspectRatio = `${w} / ${h}`;
+    gridBox.appendChild(slot);
+
+    const model = job.randomModel
+      ? T2I_MODELS[Math.floor(Math.random() * T2I_MODELS.length)]
+      : job.model;
+
+    // beri jeda kecil agar UI tetap responsif & skeleton terlihat
+    await sleep(90);
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    drawArt(canvas, baseSeed + i * 7919, model.style);
+    const dl = finishShot(slot, canvas, model.name, `neo-agent-${i + 1}.png`);
+    shots.push(dl);
+
+    doneCount++;
+    counter.textContent = `${doneCount} / ${job.count}`;
+    agentLog.scrollTop = agentLog.scrollHeight;
+  }
+
+  const dlAll = document.createElement("button");
+  dlAll.type = "button";
+  dlAll.textContent = `Unduh Semua (${job.count})`;
+  dlAll.addEventListener("click", async () => {
+    for (const a of shots) {
+      a.click();
+      await sleep(320);
+    }
+  });
+  actions.prepend(dlAll);
+  counter.textContent = `Selesai · ${job.count} gambar — klik gambar untuk preview`;
+
+  agentBusy = false;
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+$("#agentForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = $("#agentInput").value.trim();
+  if (!text) return;
+  $("#agentInput").value = "";
+  agentRun(text);
+});
+
+$("#agentHints").addEventListener("click", (e) => {
+  const btn = e.target.closest(".chip");
+  if (!btn) return;
+  $("#agentInput").value = btn.textContent;
+  $("#agentInput").focus();
 });
